@@ -9,37 +9,36 @@ estan_conectados(regina, saskatoon, 7).
 estan_conectados(regina, winnipeg, 4).
 
 /*1. Existe conexion*/
-existen_conexiones_entre(X, Y) :- estan_conectados(X, Y, _).
+existen_conexiones_entre(X,Y) :-
+    estan_conectados(X,Y,_).
 
-/*2. Con que nodos estan conectados*/
-cuanto_cuesta_de(X, Nodo, Costo) :- estan_conectados(X, Nodo, Costo).
-cuales_conexiones_tiene(X, Nodo, Costo) :- estan_conectados(X, Nodo, Costo).
+/*2. Con que nodos esta conectado*/
+cuales_conexiones_tiene(X,Nodo,Costo) :-
+    estan_conectados(X,Nodo,Costo).
 
 /*3. Tiene aristas*/
-tiene_aristas(X) :- estan_conectados(X, _, _).
+tiene_aristas(X) :-
+    estan_conectados(X,_,_).
 
-/*4. Costo desde nodo X a Z pasando por Y*/
-cuanto_cuesta_entre(X, Y, Z, Total) :-
-    existen_conexiones_entre(X, Y),    
-    existen_conexiones_entre(Y, Z),
-    cuanto_cuesta_de(X, Y, Costo),
-    cuanto_cuesta_de(Y, Z, Costo2),
-    Total is Costo + Costo2.
+/*4. Costo de X a Z pasando por Y*/
+cuanto_cuesta_entre(X,Y,Z,Total) :-
+    estan_conectados(X,Y,C1),
+    estan_conectados(Y,Z,C2),
+    Total is C1 + C2.
 
+/*5. Es posible viajar de X a Z*/
+es_posible_viajar(X,Y) :-
+    estan_conectados(X,Y,_).
 
-/*5. Es posible viajar*/
-es_posible_viajar(X, Y) :- existen_conexiones_entre(X, Y).
+es_posible_viajar(X,Y) :-
+    estan_conectados(X,Z,_),
+    es_posible_viajar(Z,Y).
 
+/*6. Cuanto cuesta viajar desde X a Z*/
+cuanto_cuesta_desde(X,Y,Costo) :-
+    estan_conectados(X,Y,Costo).
 
-/*6. es posible desde X a Z*/
-es_posible_viajar(X, Y) :- 
-    existen_conexiones_entre(X, Z), 
-    es_posible_viajar(Z, Y).  
-
-/*7. Cuanto cuesta de X a Z*/
-cuanto_cuesta_desde(X, Y, Costo) :- 
-    existen_conexiones_entre(X, Y, Costo).
-cuanto_cuesta_desde(X, Y, Costo) :- 
-    existen_conexiones_entre(X, Z, C1), 
-    es_posible_viajar(Z, Y, C2), 
-	Costo is C1 + C2.
+cuanto_cuesta_desde(X,Y,Costo) :-
+    estan_conectados(X,Z,C1),
+    cuanto_cuesta_desde(Z,Y,C2),
+    Costo is C1 + C2.
